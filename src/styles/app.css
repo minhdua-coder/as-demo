@@ -535,6 +535,47 @@ button:disabled {
   background: var(--surface-100);
 }
 
+.doc-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface-100);
+}
+
+.doc-note {
+  min-height: 200px;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--surface-100);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+  text-align: center;
+}
+
+.doc-note a {
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+.doc-error {
+  padding: var(--space-3) var(--space-4);
+  background: var(--brand-tint);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+}
+
+.doc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .bar {
   height: var(--space-2);
   background: var(--surface-300);

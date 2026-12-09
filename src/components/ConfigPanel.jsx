@@ -1,17 +1,6 @@
 import { CloseIcon } from './Icons.jsx';
 import { buildTriggerBody } from '../api/workflow.js';
 
-// Tạm thời chỉ cho test happy path. Đặt false để hiện lại các chế độ lỗi và gọi API thật.
-const HAPPY_PATH_ONLY = true;
-
-const ALL_MODES = [
-  { id: 'mock-success', label: 'Mock: happy path (trigger thành công, get result có dữ liệu)' },
-  { id: 'mock-failed', label: 'Mock: trigger chạy xong nhưng Failed' },
-  { id: 'mock-error', label: 'Mock: lỗi server (500)' },
-  { id: 'live', label: 'Gọi API thật' }
-];
-const MODES = HAPPY_PATH_ONLY ? ALL_MODES.slice(0, 1) : ALL_MODES;
-
 const FIELDS = [
   { key: 'triggerUrl', label: 'Trigger URL (POST)' },
   { key: 'caseId', label: 'inputs.caseId' },
@@ -20,7 +9,9 @@ const FIELDS = [
   { key: 'correlationId', label: 'inputs.correlationId' },
   { key: 'inputSchemaVersion', label: 'inputSchemaVersion' },
   { key: 'initiatedBy', label: 'initiatedBy' },
-  { key: 'getUrl', label: 'Get result URL (GET)' }
+  { key: 'getUrl', label: 'Get result URL (GET)' },
+  { key: 'fileUrl', label: 'File URL (GET, nhị phân, dùng {caseDocumentVersionId})' },
+  { key: 'authHeader', label: 'Authorization (tùy chọn)', secret: true }
 ];
 
 export default function ConfigPanel({ config, onChange, onClose }) {
@@ -46,7 +37,9 @@ export default function ConfigPanel({ config, onChange, onClose }) {
             <label htmlFor={`cfg-${f.key}`}>{f.label}</label>
             <input
               id={`cfg-${f.key}`}
-              type="text"
+              type={f.secret ? 'password' : 'text'}
+              autoComplete="off"
+              placeholder={f.secret ? 'Bearer ...' : undefined}
               className="input mono"
               value={config[f.key]}
               onChange={(e) => onChange({ [f.key]: e.target.value })}
@@ -55,7 +48,7 @@ export default function ConfigPanel({ config, onChange, onClose }) {
         ))}
         <p className="hint">
           {'{{$guid}}'} ở correlationId tự sinh GUID mới mỗi lần trigger. Get result URL dùng{' '}
-          {'{workflowRunId}'} làm chỗ điền mã run; API này chưa implement nên Mock đang trả dữ liệu mẫu.
+          {'{workflowRunId}'} làm chỗ điền mã run. File URL dùng {'{caseDocumentVersionId}'} làm chỗ điền id tài liệu.
         </p>
       </div>
 
@@ -63,21 +56,6 @@ export default function ConfigPanel({ config, onChange, onClose }) {
         <span className="label">Body (JSON)</span>
         <pre className="code">{body}</pre>
       </div>
-
-      <fieldset className="radio-group">
-        <legend>Chế độ</legend>
-        {MODES.map((m) => (
-          <label className="radio-row" key={m.id}>
-            <input
-              type="radio"
-              name="mode"
-              checked={config.mode === m.id}
-              onChange={() => onChange({ mode: m.id })}
-            />
-            {m.label}
-          </label>
-        ))}
-      </fieldset>
     </div>
   );
 }

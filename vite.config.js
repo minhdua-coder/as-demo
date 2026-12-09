@@ -9,7 +9,9 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/workflows': { target: 'http://localhost:5100', changeOrigin: true },
-      '/workflow-runs': { target: 'http://localhost:5100', changeOrigin: true }
+      '/workflow-runs': { target: 'http://localhost:5100', changeOrigin: true },
+      // API underwriting (đọc tệp theo caseDocumentVersionId)
+      '/api': { target: 'http://localhost:5000', changeOrigin: true }
     }
   }
 });

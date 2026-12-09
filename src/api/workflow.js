@@ -1,12 +1,4 @@
-import {
-  mockError,
-  mockGetResult,
-  mockTriggerFailed,
-  mockTriggerSuccess
-} from '../data/mockResponses.js';
 import { normalizeRunOutput } from '../lib/normalize.js';
-
-const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class ApiError extends Error {
   constructor(status, message, detail) {
@@ -22,8 +14,7 @@ const SUCCESS_STATUS = /^(succeeded|completed|success)$/i;
 const GUID_TOKEN = '{{$guid}}';
 
 // config: { triggerUrl, caseId, policynumber, requestId, correlationId,
-//           inputSchemaVersion, initiatedBy, getUrl, mode }
-// mode: 'mock-success' | 'mock-failed' | 'mock-error' | 'live'
+//           inputSchemaVersion, initiatedBy, getUrl, fileUrl, authHeader }
 
 export function buildTriggerBody(config) {
   return {
@@ -65,6 +56,11 @@ export function summarizeRun(raw) {
   };
 }
 
+// Header Authorization (tùy chọn) dùng chung cho mọi request tới backend: trigger, get result, tải tệp.
+export function authHeaders(authHeader) {
+  return authHeader ? { Authorization: authHeader } : {};
+}
+
 async function request(url, init) {
   let res;
   try {
@@ -85,36 +81,22 @@ async function request(url, init) {
 }
 
 export async function triggerWorkflow(config) {
-  if (config.mode === 'mock-success') {
-    await delay(600);
-    return summarizeRun(mockTriggerSuccess);
-  }
-  if (config.mode === 'mock-failed') {
-    await delay(600);
-    return summarizeRun(mockTriggerFailed);
-  }
-  if (config.mode === 'mock-error') {
-    await delay(600);
-    throw new ApiError(500, 'Internal Server Error', JSON.stringify(mockError));
-  }
-
   const body = buildTriggerBody({
     ...config,
     correlationId: config.correlationId === GUID_TOKEN ? crypto.randomUUID() : config.correlationId
   });
   const json = await request(config.triggerUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders(config.authHeader) },
     body: JSON.stringify(body)
   });
   return summarizeRun(json);
 }
 
 export async function getResult(config, workflowRunId) {
-  if (config.mode !== 'live') {
-    await delay(600);
-    return normalizeRunOutput(mockGetResult(workflowRunId));
-  }
-  const json = await request(buildGetUrl(config, workflowRunId), { method: 'GET' });
+  const json = await request(buildGetUrl(config, workflowRunId), {
+    method: 'GET',
+    headers: authHeaders(config.authHeader)
+  });
   return normalizeRunOutput(json);
 }

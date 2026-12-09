@@ -108,12 +108,18 @@ export function normalizeResponse(json) {
   return list.map((item, i) => {
     const evaluation = item?.evaluation ?? {};
     const extraction = item?.extraction ?? {};
+    // Thông tin tệp có thể nằm ngay trên item hoặc trong item.file.
+    const f = item?.file ?? {};
     return {
       id: `${i}-${evaluation.formId ?? ''}`,
-      name: item?.fileName ?? item?.name ?? `Tệp ${i + 1}`,
+      name: item?.fileName ?? f.fileName ?? item?.name ?? `Tệp ${i + 1}`,
       formId: evaluation.formId ?? '',
-      pages: item?.pages ?? null,
-      url: item?.url ?? null,
+      pages: item?.pages ?? f.pages ?? null,
+      url: item?.url ?? f.url ?? null,
+      // Mỗi tài liệu có caseDocumentVersionId, backend trả tệp tương ứng theo id này.
+      caseDocumentVersionId: item?.caseDocumentVersionId ?? f.caseDocumentVersionId ?? null,
+      fileId: item?.fileId ?? f.fileId ?? null,
+      contentType: item?.contentType ?? f.contentType ?? null,
       groups: toGroups(extraction),
       quality: qualityOf(extraction),
       notes: Array.isArray(evaluation.notes) ? evaluation.notes : [],

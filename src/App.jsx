@@ -19,8 +19,26 @@ const DEFAULT_CONFIG = {
   initiatedBy: 'bruno-api-user',
   // Chưa implement phía backend, đây là địa chỉ giả định. Sửa lại khi có API thật.
   getUrl: 'http://localhost:5100/workflow-runs/{workflowRunId}',
-  mode: 'mock-success'
+  // API đọc tệp theo caseDocumentVersionId, trả nhị phân. Chưa phát triển, đây là địa chỉ đề xuất.
+  fileUrl:
+    'http://localhost:5000/api/underwriting/case-document-versions/{caseDocumentVersionId}/file',
+  // Giá trị đầy đủ của header Authorization, ví dụ "Bearer eyJ...". Để trống nếu không cần.
+  // Chỉ giữ trong bộ nhớ của trang, không lưu vào localStorage.
+  authHeader: ''
 };
+
+// Địa chỉ tệp: ghép File URL với caseDocumentVersionId (tài liệu không public, backend trả nhị phân).
+// Chỉ khi item không có id mới dùng url trong response.
+function resolveFileSrc(file, config) {
+  const id = file.caseDocumentVersionId ?? file.fileId;
+  const fromId =
+    id && config.fileUrl
+      ? config.fileUrl
+          .replace('{caseDocumentVersionId}', encodeURIComponent(id))
+          .replace('{fileId}', encodeURIComponent(id))
+      : null;
+  return fromId || file.url || null;
+}
 
 const toError = (e, hint) => ({ title: `Lỗi: ${e.message}`, detail: e.detail ?? '', hint });
 
@@ -44,11 +62,33 @@ export default function App() {
   const [result, setResult] = useState({ phase: 'idle', files: [], error: null });
   const [selected, setSelected] = useState(0);
   const [tab, setTab] = useState('extraction');
+  // Tệp người dùng mở từ máy để đối chiếu, theo id của từng tệp kết quả.
+  const [localFiles, setLocalFiles] = useState({});
 
   const patchConfig = (patch) => setConfig((c) => ({ ...c, ...patch }));
 
+  function dropLocalFiles(keys) {
+    setLocalFiles((cur) => {
+      const next = { ...cur };
+      for (const k of keys ?? Object.keys(cur)) {
+        if (next[k]) URL.revokeObjectURL(next[k].url);
+        delete next[k];
+      }
+      return next;
+    });
+  }
+
+  function pickLocal(fileId, f) {
+    dropLocalFiles([fileId]);
+    setLocalFiles((cur) => ({
+      ...cur,
+      [fileId]: { url: URL.createObjectURL(f), type: f.type, name: f.name }
+    }));
+  }
+
   async function onTrigger() {
     setPanelOpen(false);
+    dropLocalFiles();
     setResult({ phase: 'idle', files: [], error: null });
     setTrigger({ phase: 'loading', run: null, error: null });
     try {
@@ -65,6 +105,7 @@ export default function App() {
 
   async function onGet() {
     setPanelOpen(false);
+    dropLocalFiles();
     setResult({ phase: 'loading', files: [], error: null });
     try {
       const files = await getResult(config, trigger.run.workflowRunId);
@@ -135,7 +176,6 @@ export default function App() {
               files={result.files}
               selected={selected}
               onSelect={setSelected}
-              note={config.mode === 'live' ? null : 'Dữ liệu mẫu'}
             />
             <div className="content">
               <div className="file-head">
@@ -151,7 +191,15 @@ export default function App() {
                 </div>
               </div>
               <div className="split">
-                <DocumentViewer file={file} />
+                <DocumentViewer
+                  key={file.id}
+                  file={file}
+                  src={resolveFileSrc(file, config)}
+                  authHeader={config.authHeader}
+                  local={localFiles[file.id]}
+                  onPick={(f) => pickLocal(file.id, f)}
+                  onClear={() => dropLocalFiles([file.id])}
+                />
                 <ResultPane file={file} tab={tab} onTab={setTab} />
               </div>
             </div>
