@@ -1,29 +1,30 @@
 import { CloseIcon } from './Icons.jsx';
+import { buildTriggerBody } from '../api/workflow.js';
 
-const MODES = [
-  { id: 'mock-success', label: 'Mock: thành công (200 OK)' },
+// Tạm thời chỉ cho test happy path. Đặt false để hiện lại các chế độ lỗi và gọi API thật.
+const HAPPY_PATH_ONLY = true;
+
+const ALL_MODES = [
+  { id: 'mock-success', label: 'Mock: happy path (trigger thành công, get result có dữ liệu)' },
+  { id: 'mock-failed', label: 'Mock: trigger chạy xong nhưng Failed' },
   { id: 'mock-error', label: 'Mock: lỗi server (500)' },
   { id: 'live', label: 'Gọi API thật' }
 ];
+const MODES = HAPPY_PATH_ONLY ? ALL_MODES.slice(0, 1) : ALL_MODES;
 
 const FIELDS = [
-  { key: 'url', label: 'URL (POST)' },
-  { key: 'caseDocumentVersionId', label: 'caseDocumentVersionId' },
-  { key: 'workflowRunId', label: 'workflowRunId' },
-  { key: 'referenceData', label: 'referenceData' }
+  { key: 'triggerUrl', label: 'Trigger URL (POST)' },
+  { key: 'caseId', label: 'inputs.caseId' },
+  { key: 'policynumber', label: 'inputs.policynumber' },
+  { key: 'requestId', label: 'inputs.requestId' },
+  { key: 'correlationId', label: 'inputs.correlationId' },
+  { key: 'inputSchemaVersion', label: 'inputSchemaVersion' },
+  { key: 'initiatedBy', label: 'initiatedBy' },
+  { key: 'getUrl', label: 'Get result URL (GET)' }
 ];
 
 export default function ConfigPanel({ config, onChange, onClose }) {
-  const body = JSON.stringify(
-    {
-      caseDocumentVersionId: config.caseDocumentVersionId,
-      workflowRunId: config.workflowRunId,
-      referenceData: config.referenceData
-    },
-    null,
-    2
-  );
-  const hasBrunoVars = /\{\{.*\}\}/.test(body);
+  const body = JSON.stringify(buildTriggerBody(config), null, 2);
 
   return (
     <div
@@ -52,11 +53,10 @@ export default function ConfigPanel({ config, onChange, onClose }) {
             />
           </div>
         ))}
-        {hasBrunoVars && (
-          <p className="hint">
-            Giá trị dạng {'{{…}}'} là biến của Bruno. Khi gọi API thật, thay bằng giá trị thật.
-          </p>
-        )}
+        <p className="hint">
+          {'{{$guid}}'} ở correlationId tự sinh GUID mới mỗi lần trigger. Get result URL dùng{' '}
+          {'{workflowRunId}'} làm chỗ điền mã run; API này chưa implement nên Mock đang trả dữ liệu mẫu.
+        </p>
       </div>
 
       <div className="field">

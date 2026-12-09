@@ -1,6 +1,15 @@
 import { SlidersIcon } from './Icons.jsx';
 
-export default function Header({ panelOpen, onTogglePanel, onSend, loading, children }) {
+export default function Header({
+  panelOpen,
+  onTogglePanel,
+  onTrigger,
+  onGet,
+  canGet,
+  triggering,
+  getting,
+  children
+}) {
   return (
     <header className="app-header">
       <div className="brand">
@@ -18,9 +27,19 @@ export default function Header({ panelOpen, onTogglePanel, onSend, loading, chil
         >
           <SlidersIcon />
         </button>
-        <button type="button" className="btn-primary" onClick={onSend} disabled={loading}>
-          {loading ? 'Đang gửi…' : 'Gửi yêu cầu'}
+        <button
+          type="button"
+          className={canGet ? 'btn-secondary' : 'btn-primary'}
+          onClick={onTrigger}
+          disabled={triggering || getting}
+        >
+          {triggering ? 'Đang trigger…' : 'Trigger workflow'}
         </button>
+        {canGet && (
+          <button type="button" className="btn-primary" onClick={onGet} disabled={triggering || getting}>
+            {getting ? 'Đang lấy…' : 'Get result'}
+          </button>
+        )}
       </div>
       {children}
     </header>

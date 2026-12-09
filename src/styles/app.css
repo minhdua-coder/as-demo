@@ -163,6 +163,23 @@ button:disabled {
   background: var(--brand-hover);
 }
 
+.btn-secondary {
+  height: 44px;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-100);
+  color: var(--ink);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-200);
+}
+
 /* ---------- Config panel ---------- */
 .panel {
   position: absolute;
@@ -171,6 +188,8 @@ button:disabled {
   right: var(--space-12);
   width: 460px;
   max-width: calc(100% - 2 * var(--space-4));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
   padding: var(--space-6);
   display: flex;
   flex-direction: column;
@@ -273,6 +292,46 @@ button:disabled {
   margin: 0 auto;
   padding: var(--space-8) var(--space-12) var(--space-12);
   flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.run-card {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.run-head h2 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+}
+
+.run-error {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--brand-tint);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+}
+
+.badge.error {
+  color: var(--error);
 }
 
 .empty {

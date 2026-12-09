@@ -167,3 +167,39 @@ export const mockSuccess = {
 };
 
 export const mockError = { success: false, message: 'Internal Server Error' };
+
+// ---- Workflow: POST /workflows/{workflowId}/trigger?wait=true ----
+// Hình dạng theo ảnh chụp Bruno: runStatus, outputJson, errorJson (chuỗi JSON).
+const runBase = {
+  workflowId: '01a1ee4c-22c3-7894-89c0-3abf54fadccd',
+  workflowRevisionId: '01a25b4f-9a81-78f6-a7e2-4d13a57ac1fb',
+  workflowRevisionNo: 16,
+  inputSchemaVersion: '1.0'
+};
+
+// Trigger thành công, chưa kèm kết quả (kết quả lấy bằng Get result).
+export const mockTriggerSuccess = {
+  ...runBase,
+  workflowRunId: '01a25b60-0c1d-7a3e-b2f4-5d6e7f8a9b0c',
+  runStatus: 'Succeeded',
+  outputJson: null,
+  errorJson: null
+};
+
+// Trigger chạy xong nhưng thất bại (giống ảnh: Failed, LOOP_ITERATION_FAILED).
+export const mockTriggerFailed = {
+  ...runBase,
+  workflowRunId: '01a25b50-f5a4-7295-a66c-acc43776015c',
+  runStatus: 'Failed',
+  outputJson: null,
+  errorJson: JSON.stringify({ code: 'LOOP_ITERATION_FAILED', message: 'Loop iteration failed.' })
+};
+
+// Get result: cùng object run, outputJson là chuỗi JSON chứa kết quả extract-evaluate.
+export const mockGetResult = (workflowRunId) => ({
+  ...runBase,
+  workflowRunId,
+  runStatus: 'Succeeded',
+  outputJson: JSON.stringify(mockSuccess),
+  errorJson: null
+});

@@ -122,6 +122,26 @@ export function normalizeResponse(json) {
   });
 }
 
+// Response của "get result" là object run, kết quả nằm trong outputJson (chuỗi JSON hoặc object).
+// Nếu không có outputJson thì thử đọc chính response.
+export function normalizeRunOutput(json) {
+  let out = json?.outputJson;
+  if (typeof out === 'string') {
+    try {
+      out = JSON.parse(out);
+    } catch {
+      out = null;
+    }
+  }
+  if (!out && json?.data) out = json;
+  if (!out) {
+    const err = new Error('Workflow chưa có kết quả (outputJson trống)');
+    err.detail = JSON.stringify(json ?? null);
+    throw err;
+  }
+  return normalizeResponse(out);
+}
+
 export function attentionCount(file) {
   return file.checks.filter((c) => c.status !== 'Pass').length;
 }

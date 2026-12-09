@@ -1,14 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Proxy /api sang backend local để tránh lỗi CORS khi gọi API thật.
-// Dùng URL "/api/underwriting/extract-evaluate" trong khung cấu hình để đi qua proxy.
+// Proxy sang workflow server local (localhost:5100) để tránh lỗi CORS khi gọi API thật.
+// Trong khung cấu hình, dùng URL tương đối như "/workflows/<id>/trigger?wait=true" để đi qua proxy.
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: 'http://localhost:5000', changeOrigin: true }
+      '/workflows': { target: 'http://localhost:5100', changeOrigin: true },
+      '/workflow-runs': { target: 'http://localhost:5100', changeOrigin: true }
     }
   }
 });
