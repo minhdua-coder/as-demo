@@ -17,9 +17,9 @@ const DEFAULT_CONFIG = {
   correlationId: '{{$guid}}',
   inputSchemaVersion: '1.0',
   initiatedBy: 'bruno-api-user',
-  // Chưa implement phía backend, đây là địa chỉ giả định. Sửa lại khi có API thật.
-  getUrl: 'http://localhost:5100/workflow-runs/{workflowRunId}',
-  // API đọc tệp theo caseDocumentVersionId, trả nhị phân. Chưa phát triển, đây là địa chỉ đề xuất.
+  // API get result do backend/ phục vụ (cổng 5000).
+  getUrl: 'http://localhost:5000/workflow-runs/{workflowRunId}',
+  // API đọc tệp theo caseDocumentVersionId, trả nhị phân, do backend/ phục vụ.
   fileUrl:
     'http://localhost:5000/api/underwriting/case-document-versions/{caseDocumentVersionId}/file',
   // Giá trị đầy đủ của header Authorization, ví dụ "Bearer eyJ...". Để trống nếu không cần.
