@@ -6,6 +6,8 @@ React 18 + Vite. Giao diện dùng token của AIA Qi Design System (`src/styles
 
 ## Chạy
 
+Trên Windows, chạy 2 file `.bat` ở thư mục gốc (mỗi file một cửa sổ): `run-backend.bat` (cài dependency và chạy backend, cổng 5000; lần đầu sẽ tạo `backend\.env` để bạn điền connection string) và `run-frontend.bat` (cài dependency và chạy frontend). Hoặc chạy tay:
+
 ```powershell
 npm install
 npm run dev
