@@ -6,6 +6,8 @@ React 18 + Vite. Giao diện dùng token của AIA Qi Design System (`src/styles
 
 ## Chạy
 
+Trên Windows, chạy 2 file `.bat` (mỗi file một cửa sổ): `backend\run-backend.bat` (cài dependency và chạy backend, cổng 5000; lần đầu sẽ tạo `backend\.env` để bạn điền connection string) và `run-frontend.bat` ở thư mục gốc (cài dependency và chạy frontend). Hoặc chạy tay:
+
 ```powershell
 npm install
 npm run dev
@@ -31,13 +33,13 @@ Mở http://localhost:5173.
 
 Nút biểu tượng thanh trượt ở header mở khung **Cấu hình request** (URL, các giá trị đầu vào, Authorization). `{{$guid}}` ở `correlationId` tự sinh GUID mới mỗi lần trigger.
 
-## API Get result chưa implement
+## Backend (get result + get tệp)
 
-`getUrl` mặc định `http://localhost:5100/workflow-runs/{workflowRunId}` chỉ là địa chỉ giả định. Khi backend có API thật, sửa `getUrl` trong khung cấu hình (hoặc `DEFAULT_CONFIG` trong `src/App.jsx`) và, nếu response khác, chỉnh `src/lib/normalize.js` (`normalizeRunOutput`). Nếu workflow dùng giá trị `runStatus` thành công khác, sửa `SUCCESS_STATUS` trong `src/api/workflow.js`.
+Thư mục `backend/` (Express + PostgreSQL `aiagent_dev`) phục vụ 2 API: `GET /workflow-runs/{workflowRunId}` và `GET /api/underwriting/case-document-versions/{id}/file`. Xem `backend/README.md` để cài đặt và cấu hình connection string. Nếu workflow dùng giá trị `runStatus` thành công khác, sửa `SUCCESS_STATUS` trong `src/api/workflow.js`.
 
 ## CORS khi gọi API thật
 
-`vite.config.js` proxy `/workflows` và `/workflow-runs` sang `http://localhost:5100`, `/api` sang `http://localhost:5000`. Dùng URL tương đối như `/workflows/<id>/trigger?wait=true` để đi qua proxy, hoặc bật CORS ở backend nếu dùng URL tuyệt đối.
+`vite.config.js` proxy `/workflows` sang `http://localhost:5100` (trigger), `/workflow-runs` và `/api` sang `http://localhost:5000` (backend/). Dùng URL tương đối như `/workflows/<id>/trigger?wait=true` để đi qua proxy, hoặc bật CORS ở backend nếu dùng URL tuyệt đối.
 
 ## Hình dạng kết quả trong `outputJson`
 
@@ -68,7 +70,7 @@ Tài liệu không public, backend chỉ trả **nhị phân**. Mỗi tài liệ
 { "fileName": "Giấy khai sinh.pdf", "caseDocumentVersionId": "0198b3c2-...", "extraction": {}, "evaluation": {} }
 ```
 
-Backend cần một API đọc tệp theo id này (chưa phát triển), trả nội dung nhị phân (PDF hoặc ảnh), ví dụ:
+Backend (`backend/`) có API đọc tệp theo id này, trả nội dung nhị phân (PDF hoặc ảnh), ví dụ:
 
 ```
 GET /api/underwriting/case-document-versions/{caseDocumentVersionId}/file
