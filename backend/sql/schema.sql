@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS workflow_runs (
 
 CREATE TABLE IF NOT EXISTS case_document_versions (
   case_document_version_id uuid PRIMARY KEY,
+  blob_name                text      NOT NULL, -- đường dẫn blob trong container Azure, vd "case-123/abc.pdf"
   file_name                text,
-  content_type             text,               -- application/pdf, image/png, ...
-  file_content             bytea     NOT NULL  -- nội dung nhị phân của tệp
+  content_type             text                -- application/pdf, image/png, ... (trống thì lấy từ blob)
 );

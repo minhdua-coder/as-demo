@@ -12,8 +12,8 @@ export const SQL_GET_RUN = `
   WHERE workflow_run_id = $1`;
 
 export const SQL_GET_DOCUMENT_FILE = `
-  SELECT file_name     AS "fileName",
-         content_type  AS "contentType",
-         file_content  AS "content"
+  SELECT blob_name     AS "blobName",
+         file_name     AS "fileName",
+         content_type  AS "contentType"
   FROM case_document_versions
   WHERE case_document_version_id = $1`;
