@@ -1,6 +1,6 @@
 @echo off
 rem Build (cai dependency) va chay backend tai http://localhost:5000
-cd /d "%~dp0backend"
+cd /d "%~dp0"
 
 if not exist ".env" (
   copy ".env.example" ".env" >nul
